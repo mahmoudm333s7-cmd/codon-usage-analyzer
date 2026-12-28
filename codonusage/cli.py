@@ -12,7 +12,7 @@ import sys
 from .compare import compare, count_favored
 from .counts import CodonUsage, check_cds
 from .fasta import FastaError, read_fasta
-from .genetic_code import AMINO_ACID_NAMES, SYNONYMOUS_CODONS
+from .genetic_code import AMINO_ACID_NAMES
 
 
 def build_parser():
@@ -25,7 +25,7 @@ def build_parser():
 
     single = subparsers.add_parser("single", help="codon usage for one set of coding sequences")
     single.add_argument("fasta", help="FASTA file of coding sequences")
-    single.add_argument("--label", default="", help="name to print for this organism")
+    single.add_argument("--label", default="", help="name to print for this organism")\n    single.add_argument("--genetic-code", type=int, choices=(1, 2, 11), default=1, help="NCBI genetic code table (1=standard, 2=vertebrate mitochondrial, 11=bacterial/archaeal/plastid)")
 
     compare_parser = subparsers.add_parser(
         "compare", help="compare two sets of coding sequences"
@@ -41,7 +41,7 @@ def build_parser():
         help="print all 61 codons side by side, not just the top differences",
     )
     compare_parser.add_argument("--label-a", default="A", help="name for the first organism")
-    compare_parser.add_argument("--label-b", default="B", help="name for the second organism")
+    compare_parser.add_argument("--label-b", default="B", help="name for the second organism")\n    compare_parser.add_argument("--genetic-code", type=int, choices=(1, 2, 11), default=1, help="NCBI genetic code table (1, 2 or 11)")
     return parser
 
 
@@ -53,7 +53,7 @@ def main(argv=None):
     return run_compare(args)
 
 
-def load_sequences(path):
+def load_sequences(path, genetic_code=1):
     """Read a FASTA file, check every sequence, and return the usable ones.
 
     Sequences that fail a check are reported and skipped, because one broken
@@ -67,7 +67,7 @@ def load_sequences(path):
 
     usable = []
     for record in records:
-        problems = check_cds(record.sequence)
+        problems = check_cds(record.sequence, genetic_code=genetic_code)
         if problems:
             print(f"skipped {record.name}: {'; '.join(problems)}", file=sys.stderr)
             continue
@@ -80,11 +80,11 @@ def load_sequences(path):
 
 
 def run_single(args):
-    records = load_sequences(args.fasta)
+    records = load_sequences(args.fasta, args.genetic_code)
     if records is None:
         return 2
 
-    usage = CodonUsage([record.sequence for record in records], label=args.label)
+    usage = CodonUsage([record.sequence for record in records], label=args.label, genetic_code=args.genetic_code)
     label = args.label or args.fasta
 
     print(f"File      : {label}")
@@ -108,7 +108,7 @@ def run_single(args):
 
     print("Preferred codon for each amino acid")
     print("-" * 66)
-    for amino_acid in SYNONYMOUS_CODONS:
+    for amino_acid in usage.synonymous_codons:
         codon = usage.preferred_codon(amino_acid)
         if codon is None:
             continue
@@ -122,15 +122,15 @@ def run_compare(args):
         print("error: --top must be at least 1", file=sys.stderr)
         return 2
 
-    records_a = load_sequences(args.fasta_a)
+    records_a = load_sequences(args.fasta_a, args.genetic_code)
     if records_a is None:
         return 2
-    records_b = load_sequences(args.fasta_b)
+    records_b = load_sequences(args.fasta_b, args.genetic_code)
     if records_b is None:
         return 2
 
-    usage_a = CodonUsage([record.sequence for record in records_a], label=args.label_a)
-    usage_b = CodonUsage([record.sequence for record in records_b], label=args.label_b)
+    usage_a = CodonUsage([record.sequence for record in records_a], label=args.label_a, genetic_code=args.genetic_code)
+    usage_b = CodonUsage([record.sequence for record in records_b], label=args.label_b, genetic_code=args.genetic_code)
 
     for name, path, usage in (("A", args.fasta_a, usage_a), ("B", args.fasta_b, usage_b)):
         print(f"{name}: {path}")
