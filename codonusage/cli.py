@@ -25,7 +25,8 @@ def build_parser():
 
     single = subparsers.add_parser("single", help="codon usage for one set of coding sequences")
     single.add_argument("fasta", help="FASTA file of coding sequences")
-    single.add_argument("--label", default="", help="name to print for this organism")\n    single.add_argument("--genetic-code", type=int, choices=(1, 2, 11), default=1, help="NCBI genetic code table (1=standard, 2=vertebrate mitochondrial, 11=bacterial/archaeal/plastid)")
+    single.add_argument("--label", default="", help="name to print for this organism")
+    single.add_argument("--genetic-code", type=int, choices=(1, 2, 11), default=1, help="NCBI genetic code table (1=standard, 2=vertebrate mitochondrial, 11=bacterial/archaeal/plastid)")
 
     compare_parser = subparsers.add_parser(
         "compare", help="compare two sets of coding sequences"
@@ -41,7 +42,8 @@ def build_parser():
         help="print all 61 codons side by side, not just the top differences",
     )
     compare_parser.add_argument("--label-a", default="A", help="name for the first organism")
-    compare_parser.add_argument("--label-b", default="B", help="name for the second organism")\n    compare_parser.add_argument("--genetic-code", type=int, choices=(1, 2, 11), default=1, help="NCBI genetic code table (1, 2 or 11)")
+    compare_parser.add_argument("--label-b", default="B", help="name for the second organism")
+    compare_parser.add_argument("--genetic-code", type=int, choices=(1, 2, 11), default=1, help="NCBI genetic code table (1, 2 or 11)")
     return parser
 
 
