@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .genetic_code import CODON_TABLE, SENSE_CODONS
+
 
 
 @dataclass
@@ -33,14 +33,16 @@ def compare(usage_a, usage_b, top=None):
     Codons are ordered by the absolute difference in frequency per 1000
     codons, largest first. `top` limits how many rows come back.
     """
+    if usage_a.genetic_code != usage_b.genetic_code:
+        raise ValueError("cannot compare codon usage calculated with different genetic code tables")
     differences = [
         CodonDifference(
             codon=codon,
-            amino_acid=CODON_TABLE[codon],
+            amino_acid=usage_a.table[codon],
             per_thousand_a=usage_a.per_thousand(codon),
             per_thousand_b=usage_b.per_thousand(codon),
         )
-        for codon in SENSE_CODONS
+        for codon in usage_a.sense_codons
     ]
     differences.sort(key=lambda row: abs(row.difference), reverse=True)
     if top is not None:

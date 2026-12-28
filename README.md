@@ -112,3 +112,21 @@ codonusage/cli.py              argument parsing and printing
 tests/                         unit tests
 sample_data/                   E. coli and human coding sequences, plus provenance
 ```
+
+## Genetic code tables
+
+The CLI supports three explicit NCBI translation tables:
+
+- `--genetic-code 1`: Standard nuclear code (default).
+- `--genetic-code 2`: Vertebrate mitochondrial code (including ATA=M, TGA=W, AGA/AGG=stop).
+- `--genetic-code 11`: Bacterial, archaeal and plant plastid code; translation is standard but alternative initiation codons are accepted.
+
+Example:
+
+```bash
+python codon_usage.py single sample_data/ecoli_sample.fasta --genetic-code 11
+python codon_usage.py compare sample_data/ecoli_sample.fasta sample_data/human_sample.fasta --genetic-code 1
+```
+
+Choose the table that matches the biological source. The analyzer does not infer organism or compartment from a FASTA header. Comparisons calculated under different tables are rejected.
+
