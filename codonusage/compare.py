@@ -33,7 +33,9 @@ def compare(usage_a, usage_b, top=None):
     Codons are ordered by the absolute difference in frequency per 1000
     codons, largest first. `top` limits how many rows come back.
     """
-    if usage_a.genetic_code != usage_b.genetic_code:\n        raise ValueError("cannot compare codon usage calculated with different genetic code tables")\n    differences = [
+    if usage_a.genetic_code != usage_b.genetic_code:
+        raise ValueError("cannot compare codon usage calculated with different genetic code tables")
+    differences = [
         CodonDifference(
             codon=codon,
             amino_acid=usage_a.table[codon],
